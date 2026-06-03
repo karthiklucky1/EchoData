@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Echo Pulse - Interactive Walkthrough & Demo</title>
+  
+  <!-- Import Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --bg-card: rgba(13, 20, 38, 0.6);
+      --border-glow: rgba(99, 102, 241, 0.15);
+      --accent-violet: #8b5cf6;
+      --accent-indigo: #6366f1;
+      --accent-teal: #06b6d4;
+      --accent-success: #10b981;
+      --accent-error: #ef4444;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --phone-bg: #090e1a;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.1) transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(99, 102, 241, 0.08) 0px, transparent 60%);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-pulse {
+      width: 12px;
+      height: 12px;
+      background: var(--accent-teal);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--accent-teal);
+      animation: pulse-glow 2s infinite;
+    }
+
+    @keyframes pulse-glow {
+      0% { transform: scale(0.9); box-shadow: 0 0 4px var(--accent-teal); }
+      50% { transform: scale(1.1); box-shadow: 0 0 16px var(--accent-teal); }
+      100% { transform: scale(0.9); box-shadow: 0 0 4px var(--accent-teal); }
+    }
+
+    .logo-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-badge {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: var(--accent-teal);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      background: rgba(6, 182, 212, 0.05);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr 380px;
+      gap: 2rem;
+      padding: 2rem 3rem;
+      flex: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Left Sidebar: Walkthrough Controls */
+    .walkthrough-panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 24px;
+      padding: 1.5rem;
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      height: fit-content;
+    }
+
+    .panel-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0;
+      color: #fff;
+    }
+
+    .btn-autoplay {
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-indigo));
+      border: none;
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: 14px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-autoplay:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+    }
+
+    .btn-autoplay.active {
+      background: #ef4444;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .timeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .timeline-step {
+      display: flex;
+      gap: 0.75rem;
+      opacity: 0.4;
+      transition: all 0.3s ease;
+    }
+
+    .timeline-step.active {
+      opacity: 1;
+    }
+
+    .step-marker {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .timeline-step.active .step-marker {
+      background: var(--accent-indigo);
+      border-color: var(--accent-violet);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+    }
+
+    .step-content h4 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .step-content p {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .narrator-bubble {
+      background: rgba(255,255,255,0.02);
+      border-left: 3px solid var(--accent-teal);
+      padding: 0.75rem 1rem;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      font-style: italic;
+      color: #e5e7eb;
+    }
+
+    /* Center: Device Presentation Frame */
+    .device-view {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    .iphone-frame {
+      width: 380px;
+      height: 780px;
+      background: #000;
+      border-radius: 54px;
+      padding: 12px;
+      box-shadow: 
+        0 25px 50px -12px rgba(0,0,0,0.8),
+        0 0 0 4px rgba(255,255,255,0.1),
+        0 0 40px rgba(99, 102, 241, 0.1);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Screen Inner Content */
+    .screen-content {
+      width: 100%;
+      height: 100%;
+      background: var(--phone-bg);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Status Bar & Dynamic Island */
+    .status-bar {
+      height: 44px;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fff;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      background: linear-gradient(to bottom, rgba(9,14,26,0.8), transparent);
+    }
+
+    .dynamic-island {
+      width: 110px;
+      height: 28px;
+      background: #000;
+      border-radius: 20px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      z-index: 60;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 0 0.5rem;
+    }
+
+    .dynamic-island.expand {
+      width: 280px;
+      height: 48px;
+      border-radius: 24px;
+      background: #050508;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    /* App Header */
+    .app-header {
+      padding: 3.2rem 1.25rem 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(9, 14, 26, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      z-index: 20;
+    }
+
+    .app-logo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff, var(--accent-teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-tabs {
+      display: flex;
+      gap: 0.25rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 2px;
+      border-radius: 10px;
+    }
+
+    .app-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .app-tab-btn.active {
+      background: var(--accent-indigo);
+      color: #fff;
+    }
+
+    /* App Views */
+    .app-body {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-view {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      background: var(--phone-bg);
+    }
+
+    .app-view.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Feed Container (Vertical Snap) */
+    .feed-container {
+      flex: 1;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feed-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .feed-card {
+      width: 100%;
+      height: 100%;
+      min-height: calc(780px - 44px - 48px - 12px); /* Correct sizing inside device */
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem;
+      position: relative;
+    }
+
+    .feed-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-tag {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .prompt-pool {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-success);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .prompt-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: #fff;
+      margin: 0.5rem 0 1rem 0;
+    }
+
+    .vote-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .vote-option-btn {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vote-option-btn:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.1);
+    }
+
+    .vote-option-btn.selected {
+      background: rgba(6, 182, 212, 0.05);
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+    }
+
+    .vote-percent-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: rgba(6, 182, 212, 0.1);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.8s ease;
+    }
+
+    .vote-option-btn.voted .vote-percent-bg {
+      width: var(--percent);
+    }
+
+    .vote-option-btn span {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Replies scroll view inside prompt */
+    .replies-scroller {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 140px;
+      padding-right: 2px;
+    }
+
+    .reply-bubble {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .reply-user {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      margin-bottom: 0.25rem;
+    }
+
+    .reply-text {
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: #e5e7eb;
+      margin: 0;
+    }
+
+    /* Feed Footer Controls */
+    .feed-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feed-btn {
+      flex: 1;
+      padding: 0.65rem 0.5rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+    }
+
+    .feed-btn-text {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .feed-btn-voice {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+      color: #fff;
+    }
+
+    /* Voice Recording UI */
+    .record-panel {
+      background: rgba(9, 14, 26, 0.95);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 1.25rem;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .record-panel.show {
+      transform: translateY(0);
+    }
+
+    .record-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .mic-button-container {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0.5rem 0;
+    }
+
+    .mic-button {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-error), #f87171);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 5;
+      position: relative;
+      outline: none;
+    }
+
+    .mic-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--accent-error);
+      opacity: 0.5;
+      z-index: 1;
+      transform: scale(1);
+    }
+
+    .record-panel.recording .mic-ring {
+      animation: ripple 1.2s infinite ease-out;
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* Soundwave visualization simulation */
+    .soundwave-container {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      margin: 0.25rem 0;
+    }
+
+    .wave-bar {
+      width: 3px;
+      height: 4px;
+      background: var(--accent-error);
+      border-radius: 2px;
+      transition: height 0.1s ease;
+    }
+
+    .record-panel.recording .wave-bar {
+      animation: wave-bounce 0.8s infinite ease-in-out alternate;
+    }
+
+    @keyframes wave-bounce {
+      0% { height: 4px; }
+      100% { height: 24px; }
+    }
+
+    /* Opinion Matchmaking overlay inside phone */
+    .match-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(9, 14, 26, 0.95);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.1);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .match-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .match-spark {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      animation: bounce-slow 2s infinite ease-in-out;
+    }
+
+    .match-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+      text-align: center;
+    }
+
+    .match-profiles {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .match-profile-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .match-avatar {
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .match-name {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .match-vs {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--accent-teal);
+    }
+
+    .match-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-indigo));
+      color: #fff;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 4px 12px rgba(6,182,212,0.25);
+    }
+
+    .match-btn-skip {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-muted);
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Privacy Selection Modal inside phone */
+    .privacy-modal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(6, 8, 18, 0.96);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 1.25rem;
+      text-align: left;
+    }
+
+    .privacy-modal.show {
+      transform: translateY(0);
+    }
+
+    .privacy-modal-header {
+      margin-bottom: 1rem;
+    }
+
+    .privacy-modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+
+    .privacy-modal-desc {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin: 0.2rem 0 0 0;
+    }
+
+    .privacy-tiers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+      overflow-y: auto;
+      max-height: 280px;
+    }
+
+    .privacy-tier-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .privacy-tier-item:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .privacy-tier-item.selected {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: var(--accent-indigo);
+    }
+
+    .privacy-tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.15rem;
+    }
+
+    .privacy-tier-name {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .privacy-tier-reward {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-success);
+    }
+
+    .privacy-tier-desc {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .privacy-tier-item.selected .privacy-tier-name {
+      color: var(--accent-indigo);
+    }
+
+    .privacy-modal-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* Data Wallet View UI */
+    .wallet-view-content {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      height: 100%;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .wallet-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.02));
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 18px;
+      padding: 1.25rem;
+    }
+
+    .wallet-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-success);
+      font-weight: 800;
+    }
+
+    .wallet-balance {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      margin: 0.25rem 0;
+    }
+
+    .wallet-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .consent-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0.5rem 0 0.25rem 0;
+    }
+
+    .consent-toggle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 0.6rem 0.85rem;
+      border-radius: 12px;
+      margin-bottom: 0.45rem;
+    }
+
+    .consent-info h5 {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .consent-info p {
+      margin: 0.1rem 0 0 0;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+    }
+
+    /* Simple Switch Switch styling */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+    }
+
+    .switch input { 
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255,255,255,0.1);
+      transition: .4s;
+      border-radius: 18px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent-success);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(14px);
+    }
+
+    /* Right Sidebar: Simulated DB Console Log */
+    .db-console {
+      background: #04060b;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 24px;
+      padding: 1.5rem;
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      height: fit-content;
+      max-height: 780px;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 0.5rem;
+    }
+
+    .console-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    .indicator-light {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-teal);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--accent-teal);
+      animation: bounce-slow 1s infinite alternate;
+    }
+
+    .console-body {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.03);
+      padding: 1rem;
+      border-radius: 12px;
+      overflow-y: auto;
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .log-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      border-left: 2px solid rgba(255,255,255,0.1);
+      padding-left: 0.5rem;
+    }
+
+    .log-item.sql {
+      border-left-color: var(--accent-violet);
+    }
+
+    .log-item.success {
+      border-left-color: var(--accent-success);
+    }
+
+    .log-time {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+    }
+
+    .log-type {
+      font-weight: 700;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+    }
+
+    .log-type.sql-type { color: #c084fc; }
+    .log-type.success-type { color: #34d399; }
+
+    .log-msg {
+      word-break: break-all;
+      white-space: pre-wrap;
+      color: #e5e7eb;
+    }
+
+    /* Common classes & Animations */
+    .premium-btn {
+      background: var(--accent-indigo);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .premium-btn:hover {
+      opacity: 0.9;
+    }
+
+    .premium-btn-secondary {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    @keyframes bounce-slow {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0); }
+    }
+
+    .glow-overlay {
+      position: absolute;
+      top: -150px;
+      left: -150px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-pulse"></div>
+      <div class="logo-text">Echo Studio</div>
+    </div>
+    <div style="display:flex; gap:1rem; align-items:center;">
+      <div class="header-badge">SANDBOX DEMO MODE</div>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    
+    <!-- LEFT SIDEBAR: Demo Script Controller -->
+    <div class="walkthrough-panel">
+      <h3 class="panel-title">Demo Walkthrough</h3>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0 0 0.5rem 0; line-height: 1.4;">
+        Run the interactive video scenario helper below to see Echo Pulse function step-by-step in the application.
+      </p>
+
+      <button class="btn-autoplay" id="autoplayBtn" onclick="toggleAutoplay()">
+        ▶️ Start Interactive Walkthrough
+      </button>
+
+      <div class="narrator-bubble" id="narratorText">
+        Click "Start Interactive Walkthrough" to begin the dynamic app flow simulation. The narrator will read the scenario and click choices automatically.
+      </div>
+
+      <div class="timeline-steps">
+        <div class="timeline-step" id="step1">
+          <div class="step-marker">1</div>
+          <div class="step-content">
+            <h4>Vertical Reels Feed</h4>
+            <p>User scrolls real-life situation cards and votes on a debate.</p>
+          </div>
+        </div>
+
+        <div class="timeline-step" id="step2">
+          <div class="step-marker">2</div>
+          <div class="step-content">
+            <h4>Opinion-Based Matchmaking</h4>
+            <p>Similar opinions prompt a "Masked Chat" connection or "Voice Debate".</p>
+          </div>
+        </div>
+
+        <div class="timeline-step" id="step3">
+          <div class="step-marker">3</div>
+          <div class="step-content">
+            <h4>Privacy & Reward Tiers</h4>
+            <p>Selecting the data authorization level sets the paid wallet reward scale.</p>
+          </div>
+        </div>
+
+        <div class="timeline-step" id="step4">
+          <div class="step-marker">4</div>
+          <div class="step-content">
+            <h4>Privacy Data Wallet</h4>
+            <p>Earnings are updated. Users toggle granular permissions or delete stored recordings.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER COLUMN: Interactive Smartphone -->
+    <div class="device-view">
+      <div class="iphone-frame">
+        <div class="glow-overlay"></div>
+        
+        <div class="screen-content">
+          
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <span>12:45</span>
+            <div class="dynamic-island" id="dynamicIsland">
+              <span id="islandText">Echo Pulse ⚡</span>
+            </div>
+            <div style="display:flex; gap:0.25rem;">
+              <span>📶</span>
+              <span>🔋</span>
+            </div>
+          </div>
+
+          <!-- App Header -->
+          <div class="app-header">
+            <span class="app-logo">Pulse ⚡</span>
+            
+            <div class="app-tabs">
+              <button class="app-tab-btn active" id="tabFeed" onclick="switchTab('feed')">Feed</button>
+              <button class="app-tab-btn" id="tabWallet" onclick="switchTab('wallet')">Wallet</button>
+            </div>
+          </div>
+
+          <!-- App Body -->
+          <div class="app-body">
+            
+            <!-- VIEW 1: FEED -->
+            <div class="app-view active" id="viewFeed">
+              <div class="feed-container" id="feedContainer">
+                
+                <!-- CARD 1 -->
+                <div class="feed-card" id="card-0">
+                  <div>
+                    <div class="feed-card-header">
+                      <span class="prompt-tag">Relationship Debate</span>
+                      <span class="prompt-pool">+$0.75 Reward</span>
+                    </div>
+                    <div class="prompt-title">
+                      “Your partner ignored you all day but was online. What should you say?” 📱
+                    </div>
+                    <div class="vote-section">
+                      <button class="vote-option-btn" onclick="userVoteAction(0, 'optionA', this)">
+                        <div class="vote-percent-bg"></div>
+                        <span>Ask directly in a calm voice</span>
+                      </button>
+                      <button class="vote-option-btn" onclick="userVoteAction(0, 'optionB', this)">
+                        <div class="vote-percent-bg"></div>
+                        <span>Send a funny joke meme screenshot</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="replies-scroller">
+                      <div class="reply-bubble">
+                        <div class="reply-user">
+                          <span>🦊 MaskedFox</span>
+                          <span>Voice Answer</span>
+                        </div>
+                        <p class="reply-text">"I say 'Busy day? Let me know when you are free!' and go back to my games."</p>
+                      </div>
+                      <div class="reply-bubble">
+                        <div class="reply-user">
+                          <span>🐯 VortexTiger</span>
+                          <span>Voice Answer</span>
+                        </div>
+                        <p class="reply-text">"Direct confrontation is key, but don't shout. Say how it makes you feel."</p>
+                      </div>
+                    </div>
+
+                    <div class="feed-footer">
+                      <button class="feed-btn feed-btn-text" onclick="showTextReplyPanel()">✏️ Reply Text</button>
+                      <button class="feed-btn feed-btn-voice" onclick="showRecordPanel()">🎙️ Reply Voice</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CARD 2 -->
+                <div class="feed-card" id="card-1">
+                  <div>
+                    <div class="feed-card-header">
+                      <span class="prompt-tag">Social Dilemma</span>
+                      <span class="prompt-pool">+$0.50 Reward</span>
+                    </div>
+                    <div class="prompt-title">
+                      “Is love marriage better or arranged marriage?” 💍
+                    </div>
+                    <div class="vote-section">
+                      <button class="vote-option-btn" onclick="userVoteAction(1, 'optionA', this)">
+                        <div class="vote-percent-bg"></div>
+                        <span>Love Marriage</span>
+                      </button>
+                      <button class="vote-option-btn" onclick="userVoteAction(1, 'optionB', this)">
+                        <div class="vote-percent-bg"></div>
+                        <span>Arranged Marriage</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="replies-scroller">
+                      <div class="reply-bubble">
+                        <div class="reply-user">
+                          <span>🦅 CipherBlade</span>
+                          <span>Text Answer</span>
+                        </div>
+                        <p class="reply-text">"Love marriage helps you find mutual trust before committing to long term issues."</p>
+                      </div>
+                      <div class="reply-bubble">
+                        <div class="reply-user">
+                          <span>🐺 DeltaShadow</span>
+                          <span>Text Answer</span>
+                        </div>
+                        <p class="reply-text">"Arranged marriage brings family support networks, which keeps relations stable."</p>
+                      </div>
+                    </div>
+
+                    <div class="feed-footer">
+                      <button class="feed-btn feed-btn-text" onclick="showTextReplyPanel()">✏️ Reply Text</button>
+                      <button class="feed-btn feed-btn-voice" onclick="showRecordPanel()">🎙️ Reply Voice</button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- VIEW 2: WALLET -->
+            <div class="app-view" id="viewWallet">
+              <div class="wallet-view-content">
+                <div class="wallet-card">
+                  <div class="wallet-label">Paid Consent Balance</div>
+                  <div class="wallet-balance" id="walletBalance">$12.80</div>
+                  <div class="wallet-stats">
+                    <span>Approved Runs: <strong id="consentCount">14</strong></span>
+                    <span>Dataset size: <strong id="dataSize">1.2 MB</strong></span>
+                  </div>
+                </div>
+
+                <div class="consent-title">Granular Data Toggles</div>
+                
+                <div class="consent-toggle-item">
+                  <div class="consent-info">
+                    <h5>Voice Audio Sync</h5>
+                    <p>Collect vocal samples for speech models</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" checked id="toggleVoice">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="consent-toggle-item">
+                  <div class="consent-info">
+                    <h5>Anonymized Transcripts</h5>
+                    <p>Text arguments for reasoning databases</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" checked id="toggleText">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="consent-toggle-item">
+                  <div class="consent-info">
+                    <h5>Demographics & Slang</h5>
+                    <p>Contribute accent parameters ($$$ multiplier)</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="toggleSlang">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+                  <button class="premium-btn premium-btn-secondary" style="flex:1; font-size:0.7rem;" onclick="mockDownloadBundle()">📥 Download Bundle</button>
+                  <button class="premium-btn" style="flex:1; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); color:#ef4444; font-size:0.7rem;" onclick="mockDeleteRecords()">🗑️ Delete All</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- SLIDE-UP MODAL: Voice Recorder simulation -->
+          <div class="record-panel" id="recordPanel">
+            <h4 class="record-title" id="recTitle">🎙️ Voice Response Recording</h4>
+            <div class="soundwave-container" id="soundwave">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <div class="mic-button-container">
+              <div class="mic-ring"></div>
+              <button class="mic-button" id="micBtn" onclick="toggleMicClick()">🎙️</button>
+            </div>
+            <span style="font-size:0.75rem; color:#fff;" id="recTimer">0:00</span>
+            <button class="premium-btn premium-btn-secondary" style="width:100%;" onclick="hideRecordPanel()">Cancel</button>
+          </div>
+
+          <!-- OVERLAY: Matching Confirmation -->
+          <div class="match-overlay" id="matchOverlay">
+            <div class="match-spark">⚡</div>
+            <h3 class="match-title" id="matchOverlayTitle">Great Minds Think Alike!</h3>
+            
+            <div class="match-profiles">
+              <div class="match-profile-card">
+                <div class="match-avatar">🧙‍♂️</div>
+                <div class="match-name">You</div>
+              </div>
+              <span class="match-vs">VS</span>
+              <div class="match-profile-card" style="border-color:var(--accent-teal)">
+                <div class="match-avatar" id="matchAvatar">🐯</div>
+                <div class="match-name" id="matchHandle">VortexTiger</div>
+              </div>
+            </div>
+
+            <p style="font-size:0.7rem; color:var(--text-muted); line-height:1.4; text-align:center; margin:0 0 1.25rem 0;" id="matchDesc">
+              You both matched the same opinion on relationship ignore response! Let's start an anonymous chat.
+            </p>
+
+            <button class="match-btn" onclick="startMatchedChat()">💬 Open Masked Chat</button>
+            <button class="match-btn-skip" onclick="hideMatchOverlay()">Skip Challenge</button>
+          </div>
+
+          <!-- SLIDE-UP MODAL: Privacy Level Reward Choice -->
+          <div class="privacy-modal" id="privacyModal">
+            <div class="privacy-modal-header">
+              <h3 class="privacy-modal-title">Authorized Data Release</h3>
+              <p class="privacy-modal-desc">Configure consent constraints to lock in your reward payout tier.</p>
+            </div>
+
+            <div class="privacy-tiers-list">
+              <div class="privacy-tier-item" onclick="selectPrivacyTier('private', 0.05)" id="tier-private">
+                <div class="privacy-tier-header">
+                  <span class="privacy-tier-name">1. Private Mode</span>
+                  <span class="privacy-tier-reward">+$0.05</span>
+                </div>
+                <p class="privacy-tier-desc">Stored locally. Not shared with Supabase storage.</p>
+              </div>
+
+              <div class="privacy-tier-item selected" onclick="selectPrivacyTier('masked', 0.25)" id="tier-masked">
+                <div class="privacy-tier-header">
+                  <span class="privacy-tier-name">2. Masked Public</span>
+                  <span class="privacy-tier-reward">+$0.25</span>
+                </div>
+                <p class="privacy-tier-desc">Anonymous avatar details published to social opinion feeds.</p>
+              </div>
+
+              <div class="privacy-tier-item" onclick="selectPrivacyTier('contributor', 0.60)" id="tier-contributor">
+                <div class="privacy-tier-header">
+                  <span class="privacy-tier-name">3. Contributor Tier</span>
+                  <span class="privacy-tier-reward">+$0.60</span>
+                </div>
+                <p class="privacy-tier-desc">Anonymized audio transcript metadata exported for model training.</p>
+              </div>
+
+              <div class="privacy-tier-item" onclick="selectPrivacyTier('premium', 1.50)" id="tier-premium">
+                <div class="privacy-tier-header">
+                  <span class="privacy-tier-name">4. Premium Data Contributor</span>
+                  <span class="privacy-tier-reward">+$1.50</span>
+                </div>
+                <p class="privacy-tier-desc">Grant full raw voice sample permission to verify dialect and acoustic tags.</p>
+              </div>
+            </div>
+
+            <div class="privacy-modal-actions">
+              <button class="premium-btn" style="flex:2;" onclick="confirmPrivacySubmit()">Authorize & Submit</button>
+              <button class="premium-btn premium-btn-secondary" style="flex:1;" onclick="hidePrivacyModal()">Cancel</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: Simulated DB & Network Log -->
+    <div class="db-console">
+      <div class="console-header">
+        <h3 class="panel-title" style="font-size:1rem;">Supabase Logs & Network API</h3>
+        <div class="console-indicator">
+          <div class="indicator-light"></div>
+          <span>CONNECTED</span>
+        </div>
+      </div>
+
+      <div class="console-body" id="consoleBody">
+        <div class="log-item success">
+          <span class="log-time">12:44:01</span>
+          <span class="log-type success-type">AUTHENTICATION SUCCESS</span>
+          <span class="log-msg">User authenticated. Profile read: { id: "u-9844", anon_tag: "CyberPhantom" }</span>
+        </div>
+        <div class="log-item sql">
+          <span class="log-time">12:44:02</span>
+          <span class="log-type sql-type">SQL QUERY SELECT</span>
+          <span class="log-msg">SELECT * FROM pulse_prompts ORDER BY created_at DESC LIMIT 10;</span>
+        </div>
+        <div class="log-item success">
+          <span class="log-time">12:44:02</span>
+          <span class="log-type success-type">RESPONSE DATA</span>
+          <span class="log-msg">Loaded 3 dynamic social prompts.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // App State Variables
+    let currentBalance = 12.80;
+    let consentCounter = 14;
+    let selectedTierReward = 0.25;
+    let selectedTierKey = 'masked';
+    let isRecordingActive = false;
+    let recordTimerInterval = null;
+    let recordSecondsCount = 0;
+    
+    // Autoplay script orchestration variables
+    let isAutoplayRunning = false;
+    let autoplayTimeoutRef = null;
+
+    // TTS speaker configurations (Web Speech API)
+    const synth = window.speechSynthesis;
+
+    function speakText(text, callback) {
+      if (!synth) {
+        if (callback) callback();
+        return;
+      }
+      synth.cancel(); // Stop active speaking
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+      utterance.onend = () => {
+        if (callback) callback();
+      };
+      synth.speak(utterance);
+    }
+
+    // Console logs helper
+    function logToConsole(type, timeStr, category, message) {
+      const parent = document.getElementById('consoleBody');
+      const item = document.createElement('div');
+      item.className = `log-item ${type}`;
+      
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'log-time';
+      timeSpan.textContent = timeStr;
+      
+      const typeSpan = document.createElement('span');
+      typeSpan.className = `log-type ${type}-type`;
+      typeSpan.textContent = category;
+      
+      const msgSpan = document.createElement('span');
+      msgSpan.className = 'log-msg';
+      msgSpan.textContent = message;
+      
+      item.appendChild(timeSpan);
+      item.appendChild(typeSpan);
+      item.appendChild(msgSpan);
+      
+      parent.appendChild(item);
+      parent.scrollTop = parent.scrollHeight;
+    }
+
+    function getFormattedTime() {
+      const d = new Date();
+      return d.toTimeString().split(' ')[0];
+    }
+
+    // Basic app action triggers
+    function switchTab(tab) {
+      document.getElementById('tabFeed').classList.remove('active');
+      document.getElementById('tabWallet').classList.remove('active');
+      document.getElementById('viewFeed').classList.remove('active');
+      document.getElementById('viewWallet').classList.remove('active');
+
+      if (tab === 'feed') {
+        document.getElementById('tabFeed').classList.add('active');
+        document.getElementById('viewFeed').classList.add('active');
+        logToConsole('sql', getFormattedTime(), 'SQL QUERY SELECT', 'SELECT * FROM pulse_responses WHERE user_id = \'u-9844\' LIMIT 5;');
+      } else {
+        document.getElementById('tabWallet').classList.add('active');
+        document.getElementById('viewWallet').classList.add('active');
+        logToConsole('sql', getFormattedTime(), 'SQL QUERY SELECT', 'SELECT * FROM public.pulse_responses WHERE user_id = \'u-9844\';');
+      }
+    }
+
+    function selectPrivacyTier(tier, reward) {
+      // Remove class from all
+      document.querySelectorAll('.privacy-tier-item').forEach(item => item.classList.remove('selected'));
+      document.getElementById(`tier-${tier}`).classList.add('selected');
+      selectedTierReward = reward;
+      selectedTierKey = tier;
+    }
+
+    function userVoteAction(cardIdx, optionKey, buttonEl) {
+      const card = document.getElementById(`card-${cardIdx}`);
+      const buttons = card.querySelectorAll('.vote-option-btn');
+      
+      // Calculate randomized poll percent
+      const percentA = Math.floor(Math.random() * 20) + 55; // 55% to 75%
+      const percentB = 100 - percentA;
+
+      buttons.forEach((btn, idx) => {
+        btn.classList.add('voted');
+        const percent = idx === 0 ? percentA : percentB;
+        btn.style.setProperty('--percent', `${percent}%`);
+        
+        // Add indicator text
+        let percentLabel = btn.querySelector('.percent-lbl');
+        if (!percentLabel) {
+          percentLabel = document.createElement('span');
+          percentLabel.className = 'percent-lbl';
+          percentLabel.style.fontWeight = '800';
+          btn.appendChild(percentLabel);
+        }
+        percentLabel.textContent = `${percent}%`;
+      });
+
+      buttonEl.classList.add('selected');
+      
+      logToConsole('sql', getFormattedTime(), 'SQL QUERY INSERT', 
+        `INSERT INTO pulse_votes (prompt_id, user_id, chosen_option) VALUES ('p-${cardIdx + 1}', 'u-9844', '${buttonEl.innerText}');`
+      );
+
+      // Trigger matchmaking logic after a brief delay
+      if (cardIdx === 0) {
+        setTimeout(() => {
+          showMatchOverlay();
+        }, 800);
+      }
+    }
+
+    // Matchmaking modal mechanics
+    function showMatchOverlay() {
+      // Expand Dynamic Island
+      const island = document.getElementById('dynamicIsland');
+      island.classList.add('expand');
+      document.getElementById('islandText').textContent = "⚡ Opinion Match Detected!";
+      
+      setTimeout(() => {
+        document.getElementById('matchOverlay').classList.add('show');
+      }, 500);
+    }
+
+    function hideMatchOverlay() {
+      document.getElementById('matchOverlay').classList.remove('show');
+      const island = document.getElementById('dynamicIsland');
+      island.classList.remove('expand');
+      document.getElementById('islandText').textContent = "Echo Pulse ⚡";
+    }
+
+    function startMatchedChat() {
+      hideMatchOverlay();
+      alert("💬 Masked chat session connected anonymously. Let's debate!");
+      logToConsole('success', getFormattedTime(), 'CHAT SESSION READY', 'Secure WebSocket channel configured with VortexTiger');
+    }
+
+    // Record panel mechanics
+    function showRecordPanel() {
+      document.getElementById('recordPanel').classList.add('show');
+    }
+
+    function hideRecordPanel() {
+      document.getElementById('recordPanel').classList.remove('show');
+      stopRecordingSim();
+    }
+
+    function toggleMicClick() {
+      if (!isRecordingActive) {
+        startRecordingSim();
+      } else {
+        stopRecordingSim();
+        hideRecordPanel();
+        showPrivacyModal();
+      }
+    }
+
+    function startRecordingSim() {
+      isRecordingActive = true;
+      document.getElementById('recordPanel').classList.add('recording');
+      document.getElementById('micBtn').textContent = "⏹️";
+      recordSecondsCount = 0;
+      document.getElementById('recTimer').textContent = "0:00";
+      
+      // Animate waveform
+      const bars = document.querySelectorAll('.wave-bar');
+      recordTimerInterval = setInterval(() => {
+        recordSecondsCount++;
+        const mins = Math.floor(recordSecondsCount / 60);
+        const secs = recordSecondsCount % 60;
+        document.getElementById('recTimer').textContent = `${mins}:${secs < 10 ? '0' + secs : secs}`;
+        
+        bars.forEach(bar => {
+          bar.style.height = `${Math.floor(Math.random() * 20) + 4}px`;
+        });
+      }, 1000);
+    }
+
+    function stopRecordingSim() {
+      isRecordingActive = false;
+      document.getElementById('recordPanel').classList.remove('recording');
+      document.getElementById('micBtn').textContent = "🎙️";
+      clearInterval(recordTimerInterval);
+      document.querySelectorAll('.wave-bar').forEach(bar => bar.style.height = '4px');
+    }
+
+    function showTextReplyPanel() {
+      const opinionText = prompt("Enter your anonymous text reply option:");
+      if (opinionText) {
+        logToConsole('success', getFormattedTime(), 'LOCAL TRANSCRIPT READY', `Opinion Drafted: "${opinionText}"`);
+        showPrivacyModal();
+      }
+    }
+
+    // Privacy selection triggers
+    function showPrivacyModal() {
+      document.getElementById('privacyModal').classList.add('show');
+    }
+
+    function hidePrivacyModal() {
+      document.getElementById('privacyModal').classList.remove('show');
+    }
+
+    function confirmPrivacySubmit() {
+      hidePrivacyModal();
+      
+      // Update balance & consent audits
+      currentBalance += selectedTierReward;
+      consentCounter++;
+      
+      document.getElementById('walletBalance').textContent = `$${currentBalance.toFixed(2)}`;
+      document.getElementById('consentCount').textContent = consentCounter;
+      document.getElementById('dataSize').textContent = `${(1.2 + (consentCounter * 0.1)).toFixed(1)} MB`;
+
+      logToConsole('sql', getFormattedTime(), 'SQL QUERY INSERT', 
+        `INSERT INTO public.pulse_responses (user_id, prompt_id, format, privacy_level, reward_earned) VALUES ('u-9844', 'p-1', 'voice', '${selectedTierKey}', ${selectedTierReward});`
+      );
+
+      logToConsole('success', getFormattedTime(), 'SUPABASE FILE UPLOAD', 
+        `Uploaded voice blob to storage: bucket/recordings/u-9844_p1_${Date.now()}.wav`
+      );
+
+      // Notification
+      const island = document.getElementById('dynamicIsland');
+      island.classList.add('expand');
+      document.getElementById('islandText').textContent = `🎉 Earned +$${selectedTierReward.toFixed(2)}`;
+      
+      setTimeout(() => {
+        island.classList.remove('expand');
+        document.getElementById('islandText').textContent = "Echo Pulse ⚡";
+      }, 2500);
+    }
+
+    function mockDownloadBundle() {
+      alert("📥 Packaging your data consent keys and audio records bundle into a ZIP archive for secure download...");
+      logToConsole('success', getFormattedTime(), 'DATA EXPORT REQUEST', 'Dispatched user data audit request to database workers.');
+    }
+
+    function mockDeleteRecords() {
+      if(confirm("⚠️ This action will instruct Supabase to delete all responses, transcripts, and records linked to your user session. Do you wish to proceed?")) {
+        currentBalance = 0.00;
+        consentCounter = 0;
+        document.getElementById('walletBalance').textContent = "$0.00";
+        document.getElementById('consentCount').textContent = "0";
+        document.getElementById('dataSize').textContent = "0 KB";
+        logToConsole('sql', getFormattedTime(), 'SQL DELETE STATEMENT', 'DELETE FROM public.pulse_responses WHERE user_id = \'u-9844\';');
+        alert("🗑️ All associated records purged successfully.");
+      }
+    }
+
+    /* ==========================================
+       SCENARIO INTERACTIVE AUTOPLAY MECHANISMS
+       ========================================== */
+    const AUTOPLAY_STEPS = [
+      {
+        stepId: 'step1',
+        narration: "Welcome to Echo Pulse. Here, we scroll through short real-life prompts. Let's see what happens when we vote on our first relationship prompt.",
+        action: () => {
+          switchTab('feed');
+          document.getElementById('feedContainer').scrollTop = 0;
+        },
+        duration: 8000
+      },
+      {
+        stepId: 'step1',
+        narration: "We tap on the direct conversation choice to lock in our stance. The interface displays the live anonymous voting percentage instantly.",
+        action: () => {
+          const btn = document.querySelector('#card-0 .vote-option-btn');
+          userVoteAction(0, 'optionA', btn);
+        },
+        duration: 7000
+      },
+      {
+        stepId: 'step2',
+        narration: "Because our opinion matched Vortex Tiger's choice, the system signals a connection. We can join a debate call or enter a secure masked room.",
+        action: () => {
+          // Match overlay triggers automatically, but let's highlight the island
+        },
+        duration: 8000
+      },
+      {
+        stepId: 'step2',
+        narration: "We click Open Masked Chat to begin messaging anonymously with our opinion match, establishing dialogue safely without real identities.",
+        action: () => {
+          startMatchedChat();
+        },
+        duration: 8000
+      },
+      {
+        stepId: 'step3',
+        narration: "Next, we record our spoken perspective on the prompt by tapping Reply Voice to open the recorder panel.",
+        action: () => {
+          showRecordPanel();
+        },
+        duration: 7000
+      },
+      {
+        stepId: 'step3',
+        narration: "We activate the microphone. The animated amplitude wave models our vocal performance metrics in real-time.",
+        action: () => {
+          startRecordingSim();
+        },
+        duration: 7000
+      },
+      {
+        stepId: 'step3',
+        narration: "Upon finishing our response, the app prompts us to select a privacy level. This choice directly determines our cash reward tier.",
+        action: () => {
+          stopRecordingSim();
+          hideRecordPanel();
+          showPrivacyModal();
+        },
+        duration: 8000
+      },
+      {
+        stepId: 'step3',
+        narration: "Let's increase our reward. We authorize Level 4: Premium Data Contributor for model training and confirm submission.",
+        action: () => {
+          selectPrivacyTier('premium', 1.50);
+          setTimeout(() => {
+            confirmPrivacySubmit();
+          }, 2000);
+        },
+        duration: 9000
+      },
+      {
+        stepId: 'step4',
+        narration: "Finally, let's open our Data Wallet. Here we see our new balance, configure consent settings, download records, or delete them anytime.",
+        action: () => {
+          switchTab('wallet');
+        },
+        duration: 9000
+      }
+    ];
+
+    let currentAutoplayIdx = 0;
+
+    function toggleAutoplay() {
+      const btn = document.getElementById('autoplayBtn');
+      if (isAutoplayRunning) {
+        stopAutoplay();
+      } else {
+        isAutoplayRunning = true;
+        btn.textContent = "⏹️ Stop Walkthrough";
+        btn.classList.add('active');
+        currentAutoplayIdx = 0;
+        runAutoplayStep();
+      }
+    }
+
+    function stopAutoplay() {
+      isAutoplayRunning = false;
+      const btn = document.getElementById('autoplayBtn');
+      btn.textContent = "▶️ Start Interactive Walkthrough";
+      btn.classList.remove('active');
+      clearTimeout(autoplayTimeoutRef);
+      if (synth) synth.cancel();
+      document.querySelectorAll('.timeline-step').forEach(s => s.classList.remove('active'));
+    }
+
+    function runAutoplayStep() {
+      if (!isAutoplayRunning || currentAutoplayIdx >= AUTOPLAY_STEPS.length) {
+        stopAutoplay();
+        speakText("Walkthrough complete. Feel free to interact manually with the settings.");
+        document.getElementById('narratorText').textContent = "Walkthrough complete! Feel free to click buttons and tabs inside the phone manually to explore all controls.";
+        return;
+      }
+
+      const step = AUTOPLAY_STEPS[currentAutoplayIdx];
+      
+      // Update sidebar visual checklist
+      document.querySelectorAll('.timeline-step').forEach(s => s.classList.remove('active'));
+      const activeStepEl = document.getElementById(step.stepId);
+      if (activeStepEl) activeStepEl.classList.add('active');
+
+      document.getElementById('narratorText').textContent = step.narration;
+      
+      // Trigger speaking narration
+      speakText(step.narration);
+
+      // Perform simulated app interface click or transition
+      step.action();
+
+      // Schedule next step
+      currentAutoplayIdx++;
+      autoplayTimeoutRef = setTimeout(() => {
+        runAutoplayStep();
+      }, step.duration);
+    }
+  </script>
+</body>
+</html>
